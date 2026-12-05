@@ -1,15 +1,13 @@
 # Machine-Learning-Final-Project
 
-##
-Google drive of links to data
-<a href="https://drive.google.com/drive/folders/14cwSKRimaMAPlqR4DBlVDkXNQvV8aEVz?dmr=1&ec=wgc-drive-%5Bmodule%5D-goto" target="_blank">link</a>
+## Central Question 
+Given a new power plant with certain specifications and generation expectations, can we predict the amount of various emissions of the new plant?
 
-## Questions and models - so far
-* Predicting compatibility of boiler with scrubber - logistic regression
-* Predict reduction in emissions if the boiler did have scrubber
-* Use EPA to predict cost of installing scrubber - linear regression
 
 ## Dashboard
+The Dashboard can be found at this link.
+
+https://maxwellcooper1.github.io/Machine-Learning-Final-Project/
 
 An interactive dashboard for exploring the cleaned data and comparing linear regression models. It comes in two versions, both in [`dashboard/`](dashboard/):
 - `dashboard/static_site/`, a static version that GitHub Pages hosts.
