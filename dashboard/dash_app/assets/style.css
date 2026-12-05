@@ -1,0 +1,64 @@
+:root {
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #666666;
+  --hairline: rgba(11, 11, 11, 0.10);
+  --accent: #257de0;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.page { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; }
+
+.header h1 { font-size: 26px; font-weight: 650; margin: 0 0 4px; }
+.header p { color: var(--ink-2); margin: 0 0 20px; }
+
+/* Tabs */
+.tabs { border-bottom: 1px solid var(--hairline); }
+.tab.tab, .tab--selected.tab--selected {
+  border: none !important;
+  background: transparent !important;
+  padding: 10px 18px !important;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.tab--selected.tab--selected {
+  color: var(--ink) !important;
+  font-weight: 600;
+  border-bottom: 2px solid var(--accent) !important;
+}
+
+.tab-body { padding-top: 20px; }
+
+/* Filter row: one row of controls above the charts */
+.filters { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
+.control { flex: 1 1 240px; min-width: 200px; }
+.control label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2);
+                 margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+.check { padding-top: 6px; font-size: 14px; color: var(--ink-2); }
+.check input { margin-right: 4px; }
+
+/* Stat tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--hairline); border-radius: 10px; padding: 14px 16px; }
+.tile-label { font-size: 12px; color: var(--ink-2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.tile-value { font-size: 26px; font-weight: 650; margin-top: 4px; }
+.tile-sub { font-size: 12px; color: var(--ink-2); min-height: 16px; }
+
+/* Cards */
+.card { background: var(--surface); border: 1px solid var(--hairline); border-radius: 10px;
+        padding: 16px 18px; margin-bottom: 16px; min-width: 0; }
+.card h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+.note { color: var(--ink-2); font-size: 13px; margin: 0 0 10px; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+@media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }

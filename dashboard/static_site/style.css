@@ -1,0 +1,91 @@
+:root {
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #666666;
+  --hairline: rgba(11, 11, 11, 0.10);
+  --accent: #257de0;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.page { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; }
+
+.header h1 { font-size: 26px; font-weight: 650; margin: 0 0 4px; }
+.header p { color: var(--ink-2); margin: 0 0 20px; }
+
+/* Tabs */
+.tabs { display: flex; border-bottom: 1px solid var(--hairline); }
+.tab {
+  flex: 1; border: none; background: transparent; cursor: pointer;
+  padding: 12px 18px; font: inherit; font-size: 15px; color: var(--ink-2);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.tab:hover { color: var(--ink); }
+.tab--selected { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+
+.tab-body { padding-top: 20px; }
+.loading { padding: 40px 0; color: var(--ink-2); text-align: center; }
+
+/* Filter row */
+.filters { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
+.control { flex: 1 1 240px; min-width: 200px; position: relative; }
+.control > label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2);
+                   margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+select, .multi-button {
+  width: 100%; height: 36px; padding: 0 10px; font: inherit; font-size: 14px; color: var(--ink);
+  background: var(--surface); border: 1px solid #c2c2c2; border-radius: 6px; cursor: pointer;
+}
+.multi-button { text-align: left; display: flex; align-items: center; justify-content: space-between; }
+.multi-button::after { content: "▾"; color: var(--ink-2); }
+.multi-button.placeholder { color: var(--ink-2); }
+.multi-panel {
+  position: absolute; z-index: 20; top: 100%; left: 0; right: 0; margin-top: 4px;
+  background: var(--surface); border: 1px solid var(--hairline); border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12); padding: 8px; max-height: 320px; display: flex; flex-direction: column;
+}
+.multi-panel[hidden] { display: none; }
+.multi-panel input[type="search"] { width: 100%; padding: 6px 8px; font: inherit; font-size: 14px;
+  border: 1px solid #c2c2c2; border-radius: 6px; margin-bottom: 6px; }
+.multi-options { overflow-y: auto; }
+.multi-options label { display: flex; align-items: center; gap: 8px; padding: 4px 6px; font-size: 14px;
+  border-radius: 4px; cursor: pointer; }
+.multi-options label:hover { background: #f1f1f1; }
+.multi-clear { align-self: flex-end; margin-top: 6px; border: none; background: none; color: var(--accent);
+  font: inherit; font-size: 13px; cursor: pointer; }
+
+.check { display: inline-flex; align-items: center; gap: 6px; padding-top: 6px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+
+/* Stat tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--hairline); border-radius: 10px; padding: 14px 16px; }
+.tile-label { font-size: 12px; color: var(--ink-2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.tile-value { font-size: 26px; font-weight: 650; margin-top: 4px; }
+.tile-sub { font-size: 12px; color: var(--ink-2); min-height: 16px; }
+
+/* Cards */
+.card { background: var(--surface); border: 1px solid var(--hairline); border-radius: 10px;
+        padding: 16px 18px; margin-bottom: 16px; min-width: 0; }
+.card h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+.note { color: var(--ink-2); font-size: 13px; margin: 0 0 10px; }
+.chart { width: 100%; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+@media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.data-table th { text-align: left; font-weight: 600; color: var(--ink-2); background: var(--page);
+                 padding: 8px 10px; border-bottom: 1px solid var(--hairline); white-space: nowrap; }
+.data-table td { padding: 6px 10px; border-bottom: 1px solid var(--hairline); white-space: nowrap; }
+.data-table.numeric th, .data-table.numeric td { text-align: right; }
+.data-table td.num { text-align: right; }
