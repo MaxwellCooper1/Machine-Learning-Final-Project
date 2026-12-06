@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Power Plant Emissions Dashboard</title>
+  <meta name="description" content="Explore EIA 2024 power plant emissions data and compare linear regression models.">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/plotly-2.35.2.min.js" charset="utf-8"></script>
+</head>
+<body>
+<div class="page">
+  <header class="header">
+    <h1>Power Plant Emissions Dashboard</h1>
+    <p>Explore 2024 EIA data and estimate annual emissions by fuel, technology and electricity generation.</p>
+  </header>
+  <nav class="tabs" aria-label="Dashboard pages">
+    <a class="tab" data-view="scenario" href="index.html">Generation scenario</a>
+    <a class="tab" data-view="eda" href="analysis.html#eda">Data exploration</a>
+    <a class="tab" data-view="reg" href="analysis.html#reg">Linear regression</a>
+  </nav>
+
+  <div id="loading" class="loading">Loading data…</div>
+
+  <!-- ===================== Data exploration ===================== -->
+  <section id="tab-eda" class="tab-body" hidden>
+    <div id="eda-tiles" class="tiles"></div>
+
+    <div class="filters">
+      <div class="control"><label>Aggregated fuel group</label><div id="f-fuel" class="multi"></div></div>
+      <div class="control"><label>Prime mover</label><div id="f-pm" class="multi"></div></div>
+      <div class="control"><label>State</label><div id="f-state" class="multi"></div></div>
+    </div>
+
+    <div class="card">
+      <h3>Pollution index distribution</h3>
+      <p class="note">Mean of the standardized CO2, SO2 and NOx emissions. The distribution is heavily
+        right-skewed: most records sit just below zero and a few large emitters reach 20+.</p>
+      <label class="check"><input type="checkbox" id="pi-zoom"> Zoom to -1 to 3</label>
+      <div id="pi-hist" class="chart"></div>
+    </div>
+
+    <div class="card">
+      <h3>Electric generation vs. emissions</h3>
+      <div class="filters">
+        <div class="control"><label for="sc-y">Y variable</label><select id="sc-y"></select></div>
+        <div class="control"><label for="sc-color">Color by (top 3 groups, rest as Other)</label><select id="sc-color"></select></div>
+        <div class="control"><label>Axes</label><label class="check"><input type="checkbox" id="sc-log"> Log scale</label></div>
+      </div>
+      <div id="gen-scatter" class="chart"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Total by category</h3>
+        <div class="filters">
+          <div class="control"><label for="bar-y">Measure</label><select id="bar-y"></select></div>
+          <div class="control"><label for="bar-x">Group by</label><select id="bar-x"></select></div>
+        </div>
+        <div id="cat-bar" class="chart"></div>
+      </div>
+      <div class="card">
+        <h3>Correlation between numeric variables</h3>
+        <div id="corr-heat" class="chart"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>10 records with the highest pollution index</h3>
+      <p class="note">Ranked by the standardized pollution index.</p>
+      <div class="table-wrap"><table id="top10" class="data-table"></table></div>
+    </div>
+
+    <div class="card">
+      <h3>Summary statistics</h3>
+      <div class="table-wrap"><table id="describe" class="data-table numeric"></table></div>
+    </div>
+  </section>
+
+  <!-- ===================== Linear regression ===================== -->
+  <section id="tab-reg" class="tab-body" hidden>
+    <div class="filters">
+      <div class="control"><label for="m-target">Predict (target)</label><select id="m-target"></select></div>
+      <div class="control"><label for="m-model">Model</label><select id="m-model"></select></div>
+      <div class="control"><label for="m-fs">Feature space</label><select id="m-fs"></select></div>
+    </div>
+    <p class="note">Predictors: the 9 categorical plant attributes (one-hot encoded) plus standardized
+      Generation (kWh). The other targets are never used as predictors. 80/20 train/test split with
+      random_state=6021. Interaction variables add every pairwise product (~13,000 features).
+      Models were fit ahead of time with scikit-learn (<code>dashboard/build_static_data.py</code>);
+      R² and RMSE are computed here from those predictions.</p>
+
+    <div id="m-tiles" class="tiles"></div>
+
+    <div class="card">
+      <h3>Predicted vs. actual</h3>
+      <label class="check"><input type="checkbox" id="m-log"> Log scale (positive values only)</label>
+      <div id="m-pred" class="chart"></div>
+    </div>
+
+    <div class="card">
+      <h3>Residuals vs. predicted</h3>
+      <p class="note">Residual = actual - predicted. A good fit scatters evenly around zero.</p>
+      <div id="m-resid" class="chart"></div>
+    </div>
+
+    <div class="card">
+      <h3>Largest coefficients</h3>
+      <p class="note">Generation is standardized. Category coefficients use 0/1 indicators. Magnitudes depend on the feature scale and reference category.</p>
+      <div id="m-coef" class="chart"></div>
+    </div>
+  </section>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
