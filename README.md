@@ -29,3 +29,13 @@ python -m pip install openpyxl seaborn
 The model review used pandas 2.2.3, NumPy 2.3.5, SciPy 1.17.0 and scikit-learn 1.8.0. Record the versions used for a new export. Some OLS predictions change with the numerical environment, especially in the interaction space.
 
 The split in the submitted models is by record. A plant can appear in both training and test data. Evaluation specifically on unseen plants requires holding out entire plant codes.
+
+## AI Notice
+
+For Cooper Bebeau
+
+Use of ChatGPT-6.2 Astra for general debugging and creation of some features in dashboard code. I was not the main contributor to the other code files relating to the model that I modified, but I fixed small bugs or issues that I found mostly from my own knowledge and one simple general debug prompt given the entire repository.
+
+For Maxwell Cooper
+
+This is still Cooper Bebeau writing this, but I believe that Max made the original and now mostly untialized dashboard with Claude. I do not believe he used it for anything else. 
