@@ -89,3 +89,31 @@ select, .multi-button {
 .data-table td { padding: 6px 10px; border-bottom: 1px solid var(--hairline); white-space: nowrap; }
 .data-table.numeric th, .data-table.numeric td { text-align: right; }
 .data-table td.num { text-align: right; }
+
+/* Shared page navigation and form controls */
+.tabs { gap: 4px; flex-wrap: wrap; margin-bottom: 20px; }
+.tabs a { display: block; text-align: center; text-decoration: none; }
+.tab[aria-current="page"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tab-body { padding-top: 0; }
+[hidden] { display: none !important; }
+h2 { margin: 0 0 16px; font-size: 20px; }
+.scenario-controls label { flex: 1 1 220px; display: grid; gap: 4px;
+  color: var(--ink-2); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+.scenario-controls :is(select,input) { font: 14px var(--font); color: var(--ink); }
+.scenario-controls input { height: 36px; padding: 0 10px; background: var(--surface);
+  border: 1px solid #c2c2c2; border-radius: 6px; min-width: 0; }
+output { display: block; font-variant-numeric: tabular-nums; }
+#combined { font-size: 26px; font-weight: 650; }
+.scale { position: relative; height: 14px; margin: 12px 3px; border-radius: 7px;
+  background: linear-gradient(90deg,#319471,#e8c861,#c95d50); }
+#marker { position: absolute; top: -4px; height: 22px; width: 4px;
+  background: var(--ink); outline: 2px solid white; transform: translateX(-50%); }
+.ends { display: flex; justify-content: space-between; }
+#message:not(:empty) { padding: 12px; background: #fff0ce; }
+summary { cursor: pointer; font-weight: 600; }
+@media (max-width: 520px) {
+  .page { padding-inline: 12px; }
+  .tab { font-size: 14px; padding: 10px 4px; }
+  .control { min-width: 0; }
+}

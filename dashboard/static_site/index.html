@@ -1,116 +1,272 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Power Plant Emissions Dashboard</title>
-  <meta name="description" content="Explore EIA 2024 power plant emissions data and compare linear regression models.">
   <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 </head>
 <body>
-<div class="page">
+<main class="page">
   <header class="header">
     <h1>Power Plant Emissions Dashboard</h1>
-    <p id="subtitle">EIA 2024 plant-level generation, fuel use and CO2 / SO2 / NOx emissions.</p>
+    <p>Explore 2024 EIA data and estimate annual emissions by fuel, technology and electricity generation.</p>
   </header>
-
-  <nav class="tabs" role="tablist">
-    <button class="tab tab--selected" role="tab" data-tab="eda" aria-selected="true">Data Exploration</button>
-    <button class="tab" role="tab" data-tab="reg" aria-selected="false">Linear Regression</button>
+  <nav class="tabs" aria-label="Dashboard pages">
+    <a class="tab" data-view="scenario" aria-current="page" href="index.html">Generation scenario</a>
+    <a class="tab" data-view="eda" href="analysis.html#eda">Data exploration</a>
+    <a class="tab" data-view="reg" href="analysis.html#reg">Linear regression</a>
   </nav>
 
-  <div id="loading" class="loading">Loading data…</div>
+  <section class="card scenario-inputs">
+    <h2>Generation scenario</h2>
 
-  <!-- ===================== Data exploration ===================== -->
-  <section id="tab-eda" class="tab-body" hidden>
-    <div id="eda-tiles" class="tiles"></div>
+    <div class="filters scenario-controls">
+      <label>
+        Fuel type
+        <select id="fuel"></select>
+      </label>
 
-    <div class="filters">
-      <div class="control"><label>Aggregated fuel group</label><div id="f-fuel" class="multi"></div></div>
-      <div class="control"><label>Prime mover</label><div id="f-pm" class="multi"></div></div>
-      <div class="control"><label>State</label><div id="f-state" class="multi"></div></div>
+      <label>
+        Prime mover
+        <select id="mover"></select>
+      </label>
+
+      <label>
+        Annual generation (kWh)
+        <input id="generation" type="number" step="any">
+      </label>
+    </div>
+
+    <p id="support">Loading scenario data…</p>
+  </section>
+
+  <p id="message" role="status"></p>
+
+  <section id="results" hidden aria-live="polite">
+    <h2>Estimated annual emissions</h2>
+
+    <div class="tiles">
+      <div class="tile"><div class="tile-label">Carbon dioxide · CO₂</div>
+        <output class="tile-value" id="co2"></output><div class="tile-sub">tons per year</div></div>
+
+      <div class="tile"><div class="tile-label">Sulfur dioxide · SO₂</div>
+        <output class="tile-value" id="so2"></output><div class="tile-sub">tons per year · weak model fit</div></div>
+
+      <div class="tile"><div class="tile-label">Nitrogen oxides · NOₓ</div>
+        <output class="tile-value" id="nox"></output><div class="tile-sub">tons per year</div></div>
     </div>
 
     <div class="card">
-      <h3>Pollution index distribution</h3>
-      <p class="note">Mean of the standardized CO2, SO2 and NOx emissions. The distribution is heavily
-        right-skewed: most plants sit just below zero and a few large emitters reach 20+.</p>
-      <label class="check"><input type="checkbox" id="pi-zoom"> Zoom to -1 to 3</label>
-      <div id="pi-hist" class="chart"></div>
-    </div>
+      <h3>Combined pollution index</h3>
+      <output id="combined"></output>
+      <p id="rank"></p>
 
-    <div class="card">
-      <h3>Electric generation vs. emissions</h3>
-      <div class="filters">
-        <div class="control"><label for="sc-y">Y variable</label><select id="sc-y"></select></div>
-        <div class="control"><label for="sc-color">Color by (top 3 groups, rest as Other)</label><select id="sc-color"></select></div>
-        <div class="control"><label>Axes</label><label class="check"><input type="checkbox" id="sc-log"> Log scale</label></div>
-      </div>
-      <div id="gen-scatter" class="chart"></div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <h3>Total by category</h3>
-        <div class="filters">
-          <div class="control"><label for="bar-y">Measure</label><select id="bar-y"></select></div>
-          <div class="control"><label for="bar-x">Group by</label><select id="bar-x"></select></div>
+      <div id="gauge">
+        <div class="scale">
+          <span id="marker"></span>
         </div>
-        <div id="cat-bar" class="chart"></div>
+        <div class="ends">
+          <span>Lower relative total</span>
+          <span>Higher relative total</span>
+        </div>
       </div>
-      <div class="card">
-        <h3>Correlation between numeric variables</h3>
-        <div id="corr-heat" class="chart"></div>
-      </div>
+
+      <p>
+        Each gas is standardized against the cleaned 2024 data.
+        The score averages the three standardized totals.
+      </p>
     </div>
 
-    <div class="card">
-      <h3>Top 10 highest-polluting plants</h3>
-      <p class="note">Ranked by the standardized pollution index.</p>
-      <div class="table-wrap"><table id="top10" class="data-table"></table></div>
-    </div>
-
-    <div class="card">
-      <h3>Summary statistics</h3>
-      <div class="table-wrap"><table id="describe" class="data-table numeric"></table></div>
-    </div>
+    <p>Separate direct-index Lasso estimate: <strong id="direct"></strong></p>
   </section>
 
-  <!-- ===================== Linear regression ===================== -->
-  <section id="tab-reg" class="tab-body" hidden>
-    <div class="filters">
-      <div class="control"><label for="m-target">Predict (target)</label><select id="m-target"></select></div>
-      <div class="control"><label for="m-model">Model</label><select id="m-model"></select></div>
-      <div class="control"><label for="m-fs">Feature space</label><select id="m-fs"></select></div>
-    </div>
-    <p class="note">Predictors: the 9 categorical plant attributes (one-hot encoded) plus standardized
-      Generation (kWh). The other targets are never used as predictors. 80/20 train/test split with
-      random_state=6021. Interaction variables add every pairwise product (~13,000 features).
-      Models were fit ahead of time with scikit-learn (<code>dashboard/build_static_data.py</code>);
-      R² and RMSE are computed here from those predictions.</p>
+  <details class="card">
+    <summary>How the estimates performed</summary>
 
-    <div id="m-tiles" class="tiles"></div>
+    <p>
+      For each fuel and prime mover, the app averages predictions over matching
+      training records at your selected generation. Those records supply the
+      state, sector and other attributes. Each record represents a plant,
+      sector, prime mover and fuel. The evaluation splits records, so some plants appear in both training and test data.
+    </p>
 
-    <div class="card">
-      <h3>Predicted vs. actual</h3>
-      <label class="check"><input type="checkbox" id="m-log"> Log scale (positive values only)</label>
-      <div id="m-pred" class="chart"></div>
+    <p id="sample"></p>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Output</th>
+            <th>Full model R²</th>
+            <th>Scenario R²</th>
+            <th>Scenario RMSE</th>
+          </tr>
+        </thead>
+        <tbody id="metrics"></tbody>
+      </table>
     </div>
 
-    <div class="card">
-      <h3>Residuals vs. predicted</h3>
-      <p class="note">Residual = actual - predicted. A good fit scatters evenly around zero.</p>
-      <div id="m-resid" class="chart"></div>
-    </div>
+    <p>
+      RMSE is in tons for the gases and index points for the scores.
+      SO₂ had negative test R², so its predictions performed worse than
+      using the test-set mean. The color scale ranks annual totals within
+      this dataset. It does not measure health risk.
+    </p>
+  </details>
+</main>
 
-    <div class="card">
-      <h3>Largest coefficients</h3>
-      <p class="note">Coefficients are on standardized Generation and 0/1 dummies, so magnitudes are comparable.</p>
-      <div id="m-coef" class="chart"></div>
-    </div>
-  </section>
-</div>
-<script src="app.js"></script>
+<script>
+const el = id => document.getElementById(id);
+
+const fmt = (x, digits = 1) => x.toLocaleString("en-US", {
+  maximumFractionDigits: digits
+});
+
+const names = {
+  NG: "Natural gas",
+  DFO: "Distillate fuel oil",
+  BIT: "Bituminous coal",
+  SUB: "Subbituminous coal",
+  LIG: "Lignite coal",
+  RC: "Refined coal",
+  WC: "Waste coal",
+  SGC: "Coal-derived synthesis gas",
+  MSW: "Municipal solid waste",
+  PC: "Petroleum coke",
+  TDF: "Tire-derived fuel",
+  PG: "Propane",
+  RFO: "Residual fuel oil",
+  JF: "Jet fuel",
+  KER: "Kerosene",
+  WO: "Waste oil"
+};
+
+let data;
+
+function currentPair() {
+  return data.pairs[el("fuel").value][el("mover").value];
+}
+
+function calculate() {
+  const g = currentPair();
+  const kwh = el("generation").valueAsNumber;
+  const valid = Number.isFinite(kwh) && kwh >= g.low && kwh <= g.high;
+
+  el("results").hidden = !valid;
+  el("message").textContent = valid
+    ? ""
+    : "Enter a generation value within the displayed range.";
+
+  if (!valid) return;
+
+  const p = g.base.map((base, i) => base + g.change[i] * kwh / 1e9);
+
+  ["co2", "so2", "nox"].forEach((id, i) => {
+    el(id).textContent = fmt(p[i]);
+  });
+
+  el("direct").textContent = p[3].toFixed(3);
+
+  const plausible = p.slice(0, 3).every(value => value >= 0);
+  el("gauge").hidden = !plausible;
+
+  if (!plausible) {
+    el("message").textContent =
+      "The regression returned negative tons. This scenario is physically implausible.";
+    el("combined").textContent = "Unavailable";
+    el("rank").textContent = "";
+    return;
+  }
+
+  const score = data.means.reduce(
+    (sum, mean, i) => sum + (p[i] - mean) / data.scales[i],
+    0
+  ) / 3;
+
+  const rank = 100 * data.scores.filter(value => value <= score).length
+    / data.scores.length;
+
+  el("combined").textContent = score.toFixed(3);
+  el("rank").textContent =
+    fmt(rank) + "% of the " + fmt(data.scores.length)
+    + " observed records had a score at or below this estimate.";
+  el("marker").style.left = rank + "%";
+}
+
+function chooseMover() {
+  const g = currentPair();
+  const input = el("generation");
+
+  input.min = g.low;
+  input.max = g.high;
+  input.value = g.typical;
+
+  el("support").textContent =
+    fmt(g.n) + " matching training " + (g.n === 1 ? "record" : "records")
+    + ". Supported generation: " + fmt(g.low) + " to " + fmt(g.high) + " kWh.";
+
+  calculate();
+}
+
+function chooseFuel() {
+  const movers = Object.keys(data.pairs[el("fuel").value]);
+
+  el("mover").replaceChildren(
+    ...movers.map(mover => new Option(mover, mover))
+  );
+
+  chooseMover();
+}
+
+async function start() {
+  const response = await fetch("data/scenarios.json");
+  if (!response.ok) throw Error("Scenario data unavailable");
+
+  data = await response.json();
+
+  const fuels = Object.keys(data.pairs).sort(
+    (a, b) => (names[a] || a).localeCompare(names[b] || b)
+  );
+
+  el("fuel").replaceChildren(
+    ...fuels.map(fuel => new Option((names[fuel] || fuel) + " (" + fuel + ")", fuel))
+  );
+
+  el("fuel").value = "NG";
+  el("fuel").onchange = chooseFuel;
+  el("mover").onchange = chooseMover;
+  el("generation").oninput = calculate;
+
+  el("sample").textContent =
+    "Full-model metrics use all " + data.test + " held-out rows. "
+    + "Scenario metrics use raw predictions on the " + data.supported
+    + " held-out rows within the supported input ranges, including physically implausible estimates.";
+
+  const labels = ["CO₂", "SO₂", "NOₓ", "Direct index", "Combined from gases"];
+
+  labels.forEach((label, i) => {
+    const row = el("metrics").insertRow();
+    const full = i < data.full.length ? data.full[i].toFixed(3) : "—";
+    const values = [
+      label,
+      full,
+      data.metrics[i][0].toFixed(3),
+      fmt(data.metrics[i][1], i < 3 ? 1 : 3)
+    ];
+
+    values.forEach(value => {
+      row.insertCell().textContent = value;
+    });
+  });
+
+  chooseFuel();
+}
+
+start().catch(() => {
+  el("support").textContent =
+    "Scenario data could not load. Build data/scenarios.json and open the dashboard through a web server.";
+});
+</script>
 </body>
 </html>

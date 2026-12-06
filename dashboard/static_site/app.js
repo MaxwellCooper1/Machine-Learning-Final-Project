@@ -162,7 +162,7 @@
 
   function edaTiles(idx) {
     $("eda-tiles").innerHTML = [
-      tile("Rows", idx.length.toLocaleString(), "plant / prime mover / fuel"),
+      tile("Rows", idx.length.toLocaleString(), "plant / sector / prime mover / fuel"),
       tile("Plants", new Set(pick("Plant Code", idx)).size.toLocaleString()),
       tile("States", String(new Set(pick("State", idx)).size)),
       tile("Total generation", Math.round(sum(pick("Generation (kWh)", idx)) / 1e9).toLocaleString() + " TWh"),
@@ -372,11 +372,13 @@
   }
 
   // ---------- tabs ----------
-  function showTab(name) {
+  function showTab() {
+    const name = location.hash === "#reg" ? "reg" : "eda";
     document.querySelectorAll(".tab").forEach((b) => {
-      const on = b.dataset.tab === name;
+      const on = b.dataset.view === name;
       b.classList.toggle("tab--selected", on);
-      b.setAttribute("aria-selected", on ? "true" : "false");
+      if (on) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
     });
     $("tab-eda").hidden = name !== "eda";
     $("tab-reg").hidden = name !== "reg";
@@ -393,8 +395,6 @@
       fetch("data/models.json").then((r) => r.json()),
     ]);
     D = eda.data; N = eda.n; M = models;
-    $("subtitle").textContent = "EIA 2024 plant-level generation, fuel use and CO2 / SO2 / NOx emissions " +
-      `(${N.toLocaleString()} plant / prime mover / fuel combinations).`;
 
     fFuel = MultiSelect($("f-fuel"), uniqueSorted("Aggregated Fuel Group"), updateEda);
     fPm = MultiSelect($("f-pm"), uniqueSorted("Prime Mover Name"), updateEda);
@@ -413,17 +413,18 @@
     ["sc-y", "sc-color", "sc-log"].forEach((id) => $(id).addEventListener("change", () => genScatter(filteredIdx())));
     ["bar-y", "bar-x"].forEach((id) => $(id).addEventListener("change", () => catBar(filteredIdx())));
     ["m-target", "m-model", "m-fs", "m-log"].forEach((id) => $(id).addEventListener("change", updateModel));
-    document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+    window.addEventListener("hashchange", showTab);
 
     $("loading").hidden = true;
     $("tab-eda").hidden = false;
     updateEda();
     $("tab-reg").hidden = false;     // render once while visible so Plotly gets real widths
     updateModel();
-    $("tab-reg").hidden = true;
+    showTab();
   }
 
   init().catch((err) => {
+    $("loading").hidden = false;
     $("loading").textContent = "Could not load the data files. If you opened index.html directly from disk, " +
       "serve the folder instead (e.g. `python -m http.server` inside dashboard/static_site). Error: " + err;
   });
