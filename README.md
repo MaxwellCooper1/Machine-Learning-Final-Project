@@ -34,8 +34,8 @@ The split in the submitted models is by record. A plant can appear in both train
 
 For Cooper Bebeau
 
-Use of ChatGPT-6.2 Astra for general debugging and creation of some features in dashboard code. I was not the main contributor to the other code files relating to the model that I modified, but I fixed small bugs or issues that I found mostly from my own knowledge and one simple general debug prompt given the entire repository.
+Use of ChatGPT-6.2 Astra for general debugging and help with creating some features in the dashboard code. I was not the main contributor to the other code files relating to the model that I modified, but I fixed small bugs or issues that I found mostly from my own knowledge and one simple general debug prompt given the entire repository.
 
 For Maxwell Cooper
 
-This is still Cooper Bebeau writing this, but I believe that Max made the original and now mostly untialized dashboard with Claude. I do not believe he used it for anything else. 
+This is still Cooper Bebeau writing this, but I believe that Max made the part of the original dashboard and GitHub Pages code with Claude. I do not believe he used it for anything else. 
