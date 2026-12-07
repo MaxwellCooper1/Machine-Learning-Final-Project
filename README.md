@@ -38,4 +38,4 @@ Use of ChatGPT-6.2 Astra for general debugging and help with creating some featu
 
 For Maxwell Cooper
 
-This is still Cooper Bebeau writing this, but I believe that Max made the part of the original dashboard and GitHub Pages code with Claude. I do not believe he used it for anything else. 
+Use of Claude Opus 5.5 for the dashboard and for help creating the lasso coefficient map plot. 
